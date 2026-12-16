@@ -89,7 +89,9 @@ export function Board({
   const [dragging, setDragging] = useState(false),
     [hover, setHover] = useState<number | null>(null);
   const board = useRef<HTMLDivElement>(null);
+  const emptyPress = useRef<number | null>(null);
   const gesture = useRef<{
+    pointerId: number;
     x: number;
     y: number;
     tile: number;
@@ -97,6 +99,7 @@ export function Board({
     moved: boolean;
     placed: boolean;
     offset: number;
+    tap: 'select' | 'rotate' | 'flip';
   } | null>(null);
   const occupied = (c: number) => moves.find((m) => m.a === c || m.b === c);
   function place(t: number, c: number, d: number) {
@@ -110,15 +113,20 @@ export function Board({
     setTile(null);
     setCursor(null);
   }
-  function rotatePlaced(m: Move, flipped = false) {
+  function rotatePlaced(m: Move, flipped = false, pivot = m.a) {
     if (locked) return;
-    const d = (direction(p, m) + 1) % 4;
-    const aroundA = directed(p, m.tile, m.a, d);
-    const pivotB = directed(p, m.tile, m.b, (d + 2) % 4);
-    const aroundB = { tile: m.tile, a: pivotB.b, b: m.b };
-    const next = flipped ? { ...m, a: m.b, b: m.a } : [aroundA, aroundB].find((v) => fits(p, moves, v));
+    const next = flipped
+      ? { ...m, a: m.b, b: m.a }
+      : [1, 3]
+          .flatMap((step) => {
+            const d = (direction(p, m) + step) % 4;
+            const aroundA = directed(p, m.tile, m.a, d);
+            const aroundB = { ...m, a: directed(p, m.tile, m.b, (d + 2) % 4).b };
+            return pivot === m.a ? [aroundA, aroundB] : [aroundB, aroundA];
+          })
+          .find((v) => fits(p, moves, v));
     if (!next) {
-      notify('No room to rotate here. Move the domino first.');
+      notify('No room to rotate here. You can still flip this domino.');
       return;
     }
     onMoves(moves.map((v) => (v.tile === m.tile ? next : v)));
@@ -150,10 +158,17 @@ export function Board({
     return el ? Number(el.dataset.cell) : null;
   }
   function down(e: PointerEvent<HTMLElement>, t: number, m?: Move, c?: number) {
-    if (locked || e.button !== 0) return;
+    if (locked || e.button !== 0 || !e.isPrimary || gesture.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const d = m ? direction(p, m) : tile === t ? dir : 0;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const trailing = m
+      ? c === Math.max(m.a, m.b)
+      : d % 2 === 0
+        ? e.clientX >= rect.left + rect.width / 2
+        : e.clientY >= rect.top + rect.height / 2;
     gesture.current = {
+      pointerId: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       tile: t,
@@ -161,13 +176,14 @@ export function Board({
       moved: false,
       placed: !!m,
       offset: m && c === m.b ? m.b - m.a : 0,
+      tap: !m && tile !== t ? 'select' : trailing ? 'flip' : 'rotate',
     };
     setTile(t);
     setDir(d);
   }
   function moving(e: PointerEvent) {
     const g = gesture.current;
-    if (!g) return;
+    if (!g || g.pointerId !== e.pointerId) return;
     if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 5) {
       g.moved = true;
       setDragging(true);
@@ -178,7 +194,7 @@ export function Board({
   }
   function up(e: PointerEvent) {
     const g = gesture.current;
-    if (!g) return;
+    if (!g || g.pointerId !== e.pointerId) return;
     gesture.current = null;
     setDragging(false);
     setHover(null);
@@ -191,7 +207,11 @@ export function Board({
     ) {
       onMoves(moves.filter((m) => m.tile !== g.tile));
       setTile(null);
-    } else if (!g.moved && g.placed) rotatePlaced(moves.find((m) => m.tile === g.tile)!);
+    } else if (!g.moved && !locked && g.tap !== 'select') {
+      const placed = moves.find((m) => m.tile === g.tile);
+      if (placed) rotatePlaced(placed, g.tap === 'flip', placed.a + g.offset);
+      else setDir((g.dir + (g.tap === 'flip' ? 2 : 1)) % 4);
+    }
   }
   function keys(e: KeyboardEvent) {
     if (locked) return;
@@ -249,7 +269,12 @@ export function Board({
       className="workspace"
       onPointerMove={moving}
       onPointerUp={up}
-      onPointerCancel={() => {
+      onPointerDownCapture={(e) => {
+        if (e.isPrimary) emptyPress.current = null;
+      }}
+      onPointerCancel={(e) => {
+        if (!e.isPrimary) return;
+        emptyPress.current = null;
         gesture.current = null;
         setDragging(false);
         setHover(null);
@@ -330,6 +355,7 @@ export function Board({
                   <div
                     role="group"
                     data-cell={c}
+                    title={m ? (c === Math.min(m.a, m.b) ? 'Tap to rotate' : 'Tap to flip') : undefined}
                     key={c}
                     aria-label={
                       String.fromCharCode(65 + (c % p.width)) +
@@ -347,9 +373,11 @@ export function Board({
                     style={{ borderWidth: edges }}
                     onPointerDown={(e) => {
                       if (m) down(e, m.tile, m, c);
+                      else if (e.isPrimary && e.button === 0) emptyPress.current = c;
                     }}
                     onClick={() => {
-                      if (!m && tile !== null) place(tile, c, dir);
+                      if (!m && tile !== null && emptyPress.current === c) place(tile, c, dir);
+                      emptyPress.current = null;
                     }}
                   >
                     {!m && <i className="cell-cross" />}
@@ -377,6 +405,9 @@ export function Board({
             </div>
           </div>
         </div>
+        <p className="tile-hint">
+          Tap the left or top half to rotate. Tap the right or bottom half to flip.
+        </p>
         <div className="board-tools">
           <button disabled={locked || game.index === 0} onClick={() => history(-1)}>
             <Undo2 />

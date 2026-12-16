@@ -17,6 +17,9 @@ export class GuildLeaderboard extends DurableObject<Bindings> {
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS finishes(user TEXT,puzzle TEXT,race TEXT,elapsed INTEGER,PRIMARY KEY(user,puzzle))',
     );
+    this.sql.exec(
+      'CREATE TABLE IF NOT EXISTS shares(user TEXT,puzzle TEXT,channel TEXT,elapsed INTEGER,nonce TEXT UNIQUE,posted INTEGER DEFAULT 0,PRIMARY KEY(user,puzzle,channel,elapsed))',
+    );
     this.sql.exec('CREATE INDEX IF NOT EXISTS standings ON results(date,difficulty,elapsed,undos)');
   }
   private attempt(user: string, id: string) {
@@ -94,14 +97,32 @@ export class GuildLeaderboard extends DurableObject<Bindings> {
     );
     return { elapsed: measured, stats: this.stats(person.id, difficulty, date) };
   }
-  lastFinish(user: string, puzzle: string) {
-    return (
-      this.sql
-        .exec<{
-          elapsed: number;
-        }>('SELECT elapsed FROM finishes WHERE user=? AND puzzle=?', user, puzzle)
-        .toArray()[0] ?? null
+  prepareShare(user: string, puzzle: string, channel: string) {
+    const finish = this.sql
+      .exec<{ elapsed: number }>('SELECT elapsed FROM finishes WHERE user=? AND puzzle=?', user, puzzle)
+      .toArray()[0];
+    if (!finish) return null;
+    // Persist the nonce before contacting Discord so overlapping requests and retries reuse it.
+    this.sql.exec(
+      'INSERT INTO shares(user,puzzle,channel,elapsed,nonce) VALUES(?,?,?,?,?) ON CONFLICT(user,puzzle,channel,elapsed) DO NOTHING',
+      user,
+      puzzle,
+      channel,
+      finish.elapsed,
+      crypto.randomUUID().replaceAll('-', '').slice(0, 25),
     );
+    return this.sql
+      .exec<{ elapsed: number; nonce: string; posted: number }>(
+        'SELECT elapsed,nonce,posted FROM shares WHERE user=? AND puzzle=? AND channel=? AND elapsed=?',
+        user,
+        puzzle,
+        channel,
+        finish.elapsed,
+      )
+      .one();
+  }
+  confirmShare(nonce: string) {
+    this.sql.exec('UPDATE shares SET posted=1 WHERE nonce=?', nonce);
   }
   result(user: string, date: string, difficulty: Difficulty) {
     return (

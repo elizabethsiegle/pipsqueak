@@ -132,7 +132,7 @@ footer {
   top: 7px;
   transform: rotate(16deg);
 }
-nav {
+.header-inner nav {
   height: 100%;
   display: flex;
   align-items: stretch;
@@ -205,6 +205,7 @@ main {
   color: var(--accent);
 }
 .mast p {
+  max-width: 65ch;
   color: #c2bfcc;
   font-size: 15px;
 }
@@ -468,6 +469,11 @@ main {
   display: flex;
   gap: 8px;
   padding: 14px 17px 16px;
+}
+.tile-hint {
+  margin: 10px 17px 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 .board-tools button,
 .tray-tools button,
@@ -747,6 +753,8 @@ progress::-moz-progress-bar {
 }
 footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   align-items: center;
   justify-content: space-between;
   margin-top: 10px;
@@ -775,6 +783,14 @@ footer:before {
 footer button {
   font-size: 12px;
   padding: 5px 0;
+}
+.policy-links {
+  display: flex;
+  gap: 16px;
+}
+.policy-links a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 .room {
   margin: 18px 0;
@@ -946,6 +962,17 @@ dialog::backdrop {
 .solve-content button {
   margin: 3px;
 }
+.solve-content button.posted {
+  color: var(--lime);
+  border-color: currentColor;
+  opacity: 1;
+}
+.post-error,
+.dialog-notice {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+}
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1104,7 +1131,7 @@ kbd {
   .header-tools {
     margin-block: 8px;
   }
-  nav {
+  .header-inner nav {
     order: 2;
     width: 100%;
     height: 38px;

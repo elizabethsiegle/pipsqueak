@@ -30,8 +30,9 @@ export function IntroHelp() {
       </div>
       <h3>Moving dominoes</h3>
       <p>
-        Drag a domino onto the board, or select it and tap an empty cell. Tap a placed domino to rotate
-        it. Drag it back to the tray to remove it.
+        Drag a domino onto the board, or select it and tap an empty cell. On a placed domino or a
+        selected tray domino, tap the left or top half to rotate. Tap the right or bottom half to swap
+        its ends. Drag a placed domino back to the tray to remove it.
       </p>
       <p>
         With a keyboard, Tab to a domino and press Enter. Move with the arrow keys, rotate with R, flip

@@ -1,4 +1,7 @@
-name = "pipsqueak"
+# Existing Worker used by Entire's Discord Activity and its three Durable Object namespaces.
+name = "pipsqueak-playtest"
+workers_dev = true
+preview_urls = false
 main = "worker/src/index.ts"
 compatibility_date = "2026-08-15"
 [assets]

@@ -25,7 +25,7 @@ Open **http://localhost:8787**. The dev command builds Vite’s static assets an
 
 ## Play
 
-Drag a domino onto two adjacent cells. You can also tap a tray domino, use **Rotate** or **Flip**, then tap the cell for its first half. Tap a placed domino to turn it, or drag it back to the tray. Each region has a pattern, a boundary, and a clue. Checks and crosses supplement the live feedback colors. Turn feedback off in Settings.
+Drag a domino onto two adjacent cells, or tap a tray domino and then tap the cell for its first half. On the board or a selected tray domino, tap the left or top half to rotate and the right or bottom half to flip. Drag a placed domino back to the tray to remove it. Each region has a pattern, a boundary, and a clue. Checks and crosses supplement the live feedback colors. Turn feedback off in Settings.
 
 With a keyboard, Tab to a domino and press Enter. Arrow keys move the cursor. **R** rotates, **F** flips, **Enter** places, and **Delete** lifts the domino at the cursor. Undo, redo, and reset are available underneath the board. Reset is undoable and keeps the clock running.
 
@@ -81,6 +81,8 @@ The test suite exercises every bundled puzzle and runs integration tests inside 
 
 Authenticate Wrangler against your intended Cloudflare account, then deploy the Worker. The first deployment creates its three SQLite-backed Durable Object namespaces. The guest experience is available as soon as deployment finishes.
 
+Entire’s live Activity uses the existing Worker named `pipsqueak-playtest`. The checked-in Wrangler configuration targets this Worker, including its leaderboard storage and daily puzzle top-up. Its Activity root maps to `pipsqueak-playtest.lizzie-siegle5086.workers.dev`. Its interactions endpoint is `/api/interactions` on the same host. Subsequent releases use `npm run deploy` and keep the existing secrets and server-scoped command.
+
 ```sh
 npx wrangler login
 npm run deploy
@@ -91,6 +93,6 @@ npx wrangler secret put DISCORD_PUBLIC_KEY
 npx wrangler secret put ADMIN_SECRET
 ```
 
-Replace the tunnel hostname in the Activity URL mapping and Interactions Endpoint URL with the deployed Worker hostname. Register the global command using the credentials for that application. Run `npm run types` when bindings change. Local development vars and local Wrangler state are ignored by Git. [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/) · [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/)
+For a new Discord installation, replace the tunnel hostname in the Activity URL mapping and Interactions Endpoint URL with the deployed Worker hostname. Register the command in your chosen guild, or register it globally for a public release. Run `npm run types` when bindings change. Local development vars and local Wrangler state are ignored by Git. [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/) · [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/)
 
 See [DESIGN.md](DESIGN.md) for the puzzle model, room messages, timing rules, and storage schema.

@@ -2,11 +2,52 @@ import { env } from 'cloudflare:workers';
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { afterEach, expect, it, vi } from 'vitest';
 import worker from '../src/index';
-import { exchange, interaction } from '../src/discord';
+import { exchange, interaction, postResult } from '../src/discord';
 import { unpack, type Session } from '../src/shared';
 import { addDays, dayAt } from '../../generator/src/rules';
 
 afterEach(() => vi.unstubAllGlobals());
+it('shares a verified finish once per channel and retries a lost Discord reply safely', async () => {
+  const date = dayAt(Date.now()),
+    puzzle = date + '/easy/0';
+  const user: Session = {
+    id: 'user',
+    name: 'Rae',
+    avatar: null,
+    context: 'guild/share-test',
+    channel: 'first',
+    instance: 'room',
+    exp: Date.now() + 60000,
+  };
+  const guild = env.GUILDS.getByName(user.context);
+  const post = (channel = user.channel) => postResult({ ...user, channel }, date, 'easy', puzzle, env);
+  await expect(post()).rejects.toThrow('Solve the board');
+  await guild.clock(user.id, puzzle, true, { id: 'race', at: Date.now() - 2000 });
+  expect(await guild.finish(user, puzzle, date, 'easy', 2000, 0, 6)).toBeTruthy();
+
+  const delivered = new Set<string>();
+  let loseReply = true;
+  const send = vi.fn(async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    expect(body.enforce_nonce).toBe(true);
+    expect(body.nonce).toMatch(/^[0-9a-f]{25}$/);
+    delivered.add(body.nonce);
+    if (loseReply) {
+      loseReply = false;
+      throw new Error('Reply lost');
+    }
+    return Response.json({ id: 'message' });
+  });
+  vi.stubGlobal('fetch', send);
+  await expect(post()).rejects.toThrow('Reply lost');
+  await Promise.all([post(), post()]);
+  expect(delivered.size).toBe(1);
+  const attempts = send.mock.calls.length;
+  expect(await (await post()).json()).toEqual({ posted: true });
+  expect(send).toHaveBeenCalledTimes(attempts);
+  await post('second');
+  expect(delivered.size).toBe(2);
+});
 it('exchanges a Discord code and verifies membership and scoreboard context against Discord', async () => {
   const bindings = {
     ...env,

@@ -165,8 +165,9 @@ export async function postResult(
   env: Bindings,
 ) {
   const guild = env.GUILDS.getByName(session.context);
-  const row = await guild.lastFinish(session.id, puzzle);
+  const row = await guild.prepareShare(session.id, puzzle, session.channel);
   check(row, 409, 'Solve the board before sharing.');
+  if (row.posted) return json({ posted: true });
   const stats = await guild.stats(session.id, level, date);
   const response = await fetch(DISCORD + '/channels/' + session.channel + '/messages', {
     method: 'POST',
@@ -174,6 +175,8 @@ export async function postResult(
     body: JSON.stringify({
       content: shareText(date, level, row.elapsed, stats.streak),
       allowed_mentions: { parse: [] },
+      nonce: row.nonce,
+      enforce_nonce: true,
     }),
   });
   check(
@@ -181,5 +184,6 @@ export async function postResult(
     403,
     'Discord could not post here. Check the bot’s channel permissions or copy the result.',
   );
+  await guild.confirmShare(row.nonce);
   return json({ posted: true });
 }

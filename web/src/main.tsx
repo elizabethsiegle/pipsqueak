@@ -71,6 +71,10 @@ function App() {
     [retry, setRetry] = useState(0),
     [serverReady, setServerReady] = useState(false);
   const [clockError, setClockError] = useState('');
+  const pendingPosts = useRef(new Set<string>());
+  const [posts, setPosts] = useState<
+    Record<string, { status: 'posting' | 'posted' | 'error'; error?: string }>
+  >({});
   const gameRef = useRef(game);
   gameRef.current = game;
   const p = calendar.find((p) => p.difficulty === level);
@@ -78,6 +82,25 @@ function App() {
     context = activity?.context ?? 'local';
   const scoreKey = 'pips:results:' + context + ':' + identity;
   const key = p ? 'pips:game:' + context + ':' + identity + ':' + p.id : '';
+  const postKey = key + ':posted:' + activity?.sdk.channelId + ':' + game.elapsed;
+  const post =
+    modal === 'solve' && activity
+      ? (posts[postKey] ?? (read(postKey, false) ? { status: 'posted' as const } : undefined))
+      : undefined;
+  async function postToChannel() {
+    if (!p || !activity || post?.status === 'posted' || pendingPosts.current.has(postKey)) return;
+    pendingPosts.current.add(postKey);
+    setPosts((all) => ({ ...all, [postKey]: { status: 'posting' } }));
+    try {
+      await api('share', { id: p.id });
+      save(postKey, true);
+      setPosts((all) => ({ ...all, [postKey]: { status: 'posted' } }));
+    } catch (e) {
+      setPosts((all) => ({ ...all, [postKey]: { status: 'error', error: (e as Error).message } }));
+    } finally {
+      pendingPosts.current.delete(postKey);
+    }
+  }
   const raceKey = 'pips:race:' + context + ':' + identity;
   const latestRace = useRef('');
   const countdown = race ? Math.max(0, Math.ceil((race.at - (now + race.offset)) / 1000)) : 0;
@@ -427,7 +450,9 @@ function App() {
             </h1>
             <p>
               {tab === 'Play'
-                ? 'Cover every cell with dominoes and match each region’s clue.'
+                ? embedded
+                  ? 'Cover every cell with dominoes and match each region’s clue.'
+                  : 'Pipsqueak is a Discord Activity. Solve daily domino puzzles with friends in a channel and compare times on your server’s leaderboard. You can play solo here, too.'
                 : tab === 'Stats'
                   ? 'Your solving record for each difficulty.'
                   : activity
@@ -601,6 +626,10 @@ function App() {
           <Dices size={16} />
           Pipsqueak Domino Club
         </span>
+        <nav aria-label="Policies" className="policy-links">
+          <a href={prefix + '/privacy/'} target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+          <a href={prefix + '/terms/'} target="_blank" rel="noopener noreferrer">Terms of Service</a>
+        </nav>
         <button onClick={() => setModal('help')}>
           How to play <ChevronRight size={14} />
         </button>
@@ -673,25 +702,42 @@ function App() {
                 Copy result
               </button>
               {activity && (
-                <button
-                  onClick={async () => {
-                    try {
-                      await api('share', { id: p!.id });
-                      notify('Posted to the channel.');
-                    } catch (e) {
-                      notify((e as Error).message);
-                    }
-                  }}
-                >
-                  <Send />
-                  Post to channel
-                </button>
+                <>
+                  <button
+                    className={post?.status === 'posted' ? 'posted' : ''}
+                    disabled={post?.status === 'posting' || post?.status === 'posted'}
+                    onClick={postToChannel}
+                  >
+                    {post?.status === 'posted' ? <Check /> : <Send />}
+                    {post?.status === 'posted'
+                      ? 'Posted to channel'
+                      : post?.status === 'posting'
+                        ? 'Posting…'
+                        : post?.status === 'error'
+                          ? 'Retry post'
+                          : 'Post to channel'}
+                  </button>
+                  <span role="status" className={post?.status === 'error' ? 'post-error' : 'sr-only'}>
+                    {post?.status === 'error'
+                      ? post.error
+                      : post?.status === 'posted'
+                        ? 'Result posted to this channel.'
+                        : post?.status === 'posting'
+                          ? 'Posting your result.'
+                          : ''}
+                  </span>
+                </>
               )}
+            </div>
+          )}
+          {toast && (
+            <div className="dialog-notice" role="status">
+              {toast}
             </div>
           )}
         </Dialog>
       )}
-      {toast && (
+      {toast && !modal && (
         <div className="toast" role="status">
           {toast}
         </div>
