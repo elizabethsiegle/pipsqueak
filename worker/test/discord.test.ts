@@ -120,9 +120,32 @@ it('verifies signed interactions for ping, leaderboard, and the Launch button', 
     );
   };
   expect(await (await call({ type: 1 })).json()).toEqual({ type: 1 });
+  const date = dayAt(Date.now(), env.PUZZLE_TIME_ZONE);
+  await runInDurableObject(env.GUILDS.getByName('guild/g'), (_guild, state) => {
+    for (const [name, elapsed, undos] of [
+      ['A', 61001, 0],
+      ['B', 61001, 0],
+      ['C', 61001, 1],
+      ['D', 61002, 0],
+    ] as const) {
+      state.storage.sql.exec(
+        'INSERT INTO results VALUES (?, ?, ?, ?, ?, ?)',
+        name, date, 'easy', name, elapsed, undos,
+      );
+    }
+  });
   const res = await (
     await call({ type: 2, guild_id: 'g', channel_id: 'c', data: { name: 'pipsqueak' } })
-  ).json<{ type: number; data: { components: { components: { custom_id: string }[] }[] } }>();
+  ).json<{
+    type: number;
+    data: { content: string; components: { components: { custom_id: string }[] }[] };
+  }>();
+  expect(res.data.content.split('\n').slice(1)).toEqual([
+    'Tied #1 A · 01:01.001 · 0 undos',
+    'Tied #1 B · 01:01.001 · 0 undos',
+    '#3 C · 01:01.001 · 1 undo',
+    '#4 D · 01:01.002 · 0 undos',
+  ]);
   expect(res.data.components[0].components[0].custom_id).toBe('pips-launch');
   expect(await (await call({ type: 3, data: { custom_id: 'pips-launch' } })).json()).toEqual({
     type: 12,

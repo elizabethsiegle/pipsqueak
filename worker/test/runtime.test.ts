@@ -72,6 +72,8 @@ describe('Workers runtime', () => {
       ['a', 8000, 2],
       ['b', 8000, 0],
       ['c', 6000, 4],
+      ['d', 8000, 0],
+      ['e', 8001, 0],
     ] as const) {
       await runInDurableObject(guild, (_o, state) => {
         state.storage.sql.exec(
@@ -92,7 +94,13 @@ describe('Workers runtime', () => {
         s.storage.sql.exec('UPDATE results SET elapsed=? WHERE user=?', ms, n);
       });
     }
-    expect((await guild.daily(day, level)).map((r) => r.name)).toEqual(['c', 'b', 'a']);
+    expect((await guild.daily(day, level)).map((r) => [r.name, r.rank, r.tieCount])).toEqual([
+      ['c', 1, 1],
+      ['b', 2, 2],
+      ['d', 2, 2],
+      ['a', 4, 1],
+      ['e', 5, 1],
+    ]);
     expect(await env.GUILDS.getByName('guild/other').daily(day, level)).toEqual([]);
     expect(plausible(0, 6000, 6)).toBe(false);
   });

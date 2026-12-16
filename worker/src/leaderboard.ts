@@ -1,9 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { addDays, summarize, type Difficulty } from '../../generator/src/rules';
+import type { DailyResult, DailyStanding } from '../../generator/src/standings';
 import { plausible, type Bindings, type Person } from './shared';
 const lease = 35000;
 type Attempt = { start: number; active: number; total: number; race: string };
-type Row = { date: string; difficulty: Difficulty; name: string; elapsed: number; undos: number };
 export class GuildLeaderboard extends DurableObject<Bindings> {
   private sql = this.ctx.storage.sql;
   constructor(ctx: DurableObjectState, env: Bindings) {
@@ -127,7 +127,7 @@ export class GuildLeaderboard extends DurableObject<Bindings> {
   result(user: string, date: string, difficulty: Difficulty) {
     return (
       this.sql
-        .exec<Row>(
+        .exec<DailyResult>(
           'SELECT date,difficulty,name,elapsed,undos FROM results WHERE user=? AND date=? AND difficulty=?',
           user,
           date,
@@ -138,8 +138,14 @@ export class GuildLeaderboard extends DurableObject<Bindings> {
   }
   daily(date: string, difficulty: Difficulty) {
     return this.sql
-      .exec<Row>(
-        'SELECT date,difficulty,name,elapsed,undos FROM results WHERE date=? AND difficulty=? ORDER BY elapsed,undos,user LIMIT 100',
+      .exec<DailyStanding>(
+        `SELECT date, difficulty, name, elapsed, undos,
+                RANK() OVER (ORDER BY elapsed, undos) AS rank,
+                COUNT(*) OVER (PARTITION BY elapsed, undos) AS tieCount
+           FROM results
+          WHERE date = ? AND difficulty = ?
+          ORDER BY elapsed, undos, user
+          LIMIT 100`,
         date,
         difficulty,
       )

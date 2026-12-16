@@ -943,6 +943,15 @@ dialog::backdrop {
 .scores li strong {
   flex: 1;
 }
+.daily-standings li {
+  gap: clamp(6px, 2vw, 16px);
+}
+.daily-standings strong {
+  overflow-wrap: anywhere;
+}
+.daily-standings b, .daily-standings span, .daily-standings code {
+  white-space: nowrap;
+}
 .empty,
 .waiting {
   text-align: center;

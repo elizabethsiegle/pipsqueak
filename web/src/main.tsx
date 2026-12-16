@@ -23,6 +23,7 @@ import '@fontsource/dm-sans/latin-600.css';
 import '@fontsource/dm-sans/latin-700.css';
 import './style.css';
 import { Board } from './Board';
+import { formatDailyStanding, type DailyStanding } from '../../generator/src/standings';
 import { Mark, IntroHelp } from './Help';
 import { Dialog } from './Dialog';
 import { Room, type Race } from './Room';
@@ -37,9 +38,8 @@ import {
   type Puzzle,
 } from '../../generator/src/rules';
 
-type Scores = { date: string; difficulty: Difficulty; elapsed: number; undos: number; name: string }[];
 type Stats = ReturnType<typeof summarize>;
-type Ranking = { daily: Scores; stats: Stats; allTime: (Stats & { name: string })[] };
+type Ranking = { daily: DailyStanding[]; stats: Stats; allTime: (Stats & { name: string })[] };
 type Modal = 'help' | 'settings' | 'reset' | 'solve' | null;
 const zero: Stats = { streak: 0, average: 0, solves: 0 };
 const tabs = [
@@ -580,15 +580,18 @@ function App() {
                     ))}
                   </ol>
                 ) : ranking.daily.length ? (
-                  <ol>
-                    {ranking.daily.map((s, i) => (
-                      <li key={i}>
-                        <b>{i + 1}</b>
-                        <strong>{s.name}</strong>
-                        <span>{s.undos} undos</span>
-                        <code>{formatTime(s.elapsed)}</code>
-                      </li>
-                    ))}
+                  <ol className="daily-standings" aria-label="Daily standings">
+                    {ranking.daily.map((row, i) => {
+                      const { place, time, undos } = formatDailyStanding(row);
+                      return (
+                        <li key={i}>
+                          <b>{place}</b>
+                          <strong>{row.name}</strong>
+                          <span>{undos}</span>
+                          <code>{time}</code>
+                        </li>
+                      );
+                    })}
                   </ol>
                 ) : (
                   <div className="empty">

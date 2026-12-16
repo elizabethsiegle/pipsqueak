@@ -1,5 +1,6 @@
 import { check, json, sign, type Bindings, type Session, shareText } from './shared';
 import { dayAt, difficulties, type Difficulty } from '../../generator/src/rules';
+import { formatDailyStanding } from '../../generator/src/standings';
 export const DISCORD = 'https://discord.com/api/v10';
 export async function exchange(body: Record<string, unknown>, env: Bindings) {
   check(
@@ -124,22 +125,11 @@ export async function interaction(req: Request, env: Bindings) {
   check(difficulties.includes(level), 400, 'Unknown difficulty.');
   const context = m.guild_id ? 'guild/' + m.guild_id : 'channel/' + m.channel_id;
   const rows = await env.GUILDS.getByName(context).daily(date, level);
-  const lines = rows
-    .slice(0, 10)
-    .map(
-      (r, i) =>
-        i +
-        1 +
-        '. ' +
-        r.name.replace(/[\\*_`~|<>\n\r]/g, '') +
-        ' · ' +
-        Math.floor(r.elapsed / 60000) +
-        ':' +
-        String(Math.floor(r.elapsed / 1000) % 60).padStart(2, '0') +
-        ' · ' +
-        r.undos +
-        ' undos',
-    );
+  const lines = rows.slice(0, 10).map((row) => {
+    const { place, time, undos } = formatDailyStanding(row);
+    const name = row.name.replace(/[\\*_`~|<>\n\r]/g, '');
+    return `${place} ${name} · ${time} · ${undos}`;
+  });
   return json({
     type: 4,
     data: {
