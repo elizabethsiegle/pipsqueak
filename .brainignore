@@ -1,0 +1,9 @@
+# Machine-provided agent hooks do not describe the game.
+.agents/hooks.json
+.claude/settings.json
+.claude/settings.local.json
+.codex/hooks.json
+.cursor/hooks.json
+.factory/settings.json
+.github/hooks/entire.json
+.grok/hooks/entire.json
