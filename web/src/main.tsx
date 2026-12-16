@@ -30,7 +30,7 @@ import { api, connectDiscord, embedded, prefix, type Activity } from './discord'
 import { fresh, read, save, record, formatTime, titleCase, type Game } from './game';
 import {
   difficulties,
-  summarize,
+  type summarize,
   validSolution,
   type Difficulty,
   type Move,
@@ -42,13 +42,18 @@ type Stats = ReturnType<typeof summarize>;
 type Ranking = { daily: Scores; stats: Stats; allTime: (Stats & { name: string })[] };
 type Modal = 'help' | 'settings' | 'reset' | 'solve' | null;
 const zero: Stats = { streak: 0, average: 0, solves: 0 };
+const tabs = [
+  ['Play', LayoutGrid],
+  ['Leaderboard', Trophy],
+  ['Stats', ChartNoAxesColumnIncreasing],
+] as const;
 function App() {
   const [activity, setActivity] = useState<Activity | null>(null),
     [ready, setReady] = useState(!embedded);
   const [level, setLevel] = useState<Difficulty>('easy'),
     [calendar, setCalendar] = useState<Puzzle[]>([]),
     [loadError, setLoadError] = useState('');
-  const [tab, setTab] = useState('Play'),
+  const [selectedTab, setTab] = useState<(typeof tabs)[number][0]>('Play'),
     [modal, setModal] = useState<Modal>(null),
     [feedback, setFeedback] = useState(() => read('pips:feedback', true));
   const [toast, setToast] = useState(''),
@@ -80,7 +85,7 @@ function App() {
   const p = calendar.find((p) => p.difficulty === level);
   const identity = activity?.person.id ?? 'guest',
     context = activity?.context ?? 'local';
-  const scoreKey = 'pips:results:' + context + ':' + identity;
+  const tab = activity ? selectedTab : 'Play';
   const key = p ? 'pips:game:' + context + ':' + identity + ':' + p.id : '';
   const postKey = key + ':posted:' + activity?.sdk.channelId + ':' + game.elapsed;
   const post =
@@ -251,23 +256,13 @@ function App() {
     tick();
     return () => clearTimeout(timer);
   }, [race]);
-  const refreshScores = useCallback(async () => {
-    if (!p) return;
-    if (activity) return await api<Ranking>('leaderboard?difficulty=' + level);
-    const scores = read<Scores>(scoreKey, []).filter((s) => s.difficulty === level);
-    const stats = summarize(scores, p.date);
-    return {
-      daily: scores.filter((s) => s.date === p.date),
-      stats,
-      allTime: scores.length ? [{ ...stats, name: 'You' }] : [],
-    };
-  }, [activity, level, p, scoreKey]);
   useEffect(() => {
+    if (!activity || !p) return;
     let alive = true;
     const update = () =>
-      refreshScores()
+      api<Ranking>('leaderboard?difficulty=' + level)
         .then((v) => {
-          if (alive && v) {
+          if (alive) {
             setRanking(v);
             setRankError('');
           }
@@ -276,12 +271,12 @@ function App() {
           if (alive) setRankError(e.message);
         });
     void update();
-    const id = tab === 'Leaderboard' && activity ? setInterval(update, 10000) : undefined;
+    const id = tab === 'Leaderboard' ? setInterval(update, 10000) : undefined;
     return () => {
       alive = false;
       clearInterval(id);
     };
-  }, [refreshScores, tab, game.completed]);
+  }, [activity, p, level, tab, game.completed]);
   const moves = game.moves[game.index];
   useEffect(() => {
     if (!p || !playable || game.completed || !serverReady || countdown || !validSolution(p, moves))
@@ -299,18 +294,6 @@ function App() {
     })
       .then((result) => {
         if (!alive) return;
-        const entry = {
-          date: p.date,
-          difficulty: level,
-          elapsed: result.elapsed,
-          undos: g.undos,
-          name: activity?.person.name ?? 'You',
-        };
-        if (!activity) {
-          const rows = read<Scores>(scoreKey, []);
-          if (!rows.some((r) => r.date === p.date && r.difficulty === level))
-            save(scoreKey, [...rows, entry]);
-        }
         if (result.stats) setRanking((r) => ({ ...r, stats: result.stats! }));
         setGame((old) => ({ ...old, completed: true, elapsed: result.elapsed }));
         setModal('solve');
@@ -379,7 +362,7 @@ function App() {
           titleCase(level) +
           ' · ' +
           formatTime(game.elapsed),
-        '🔥 ' + ranking.stats.streak + ' day streak',
+        ...(activity ? ['🔥 ' + ranking.stats.streak + ' day streak'] : []),
       ].join('\n')
     : '';
   return (
@@ -397,25 +380,20 @@ function App() {
             <Mark />
             Pipsqueak
           </a>
-          <nav aria-label="Main navigation">
-            {[
-              ['Play', LayoutGrid],
-              ['Leaderboard', Trophy],
-              ['Stats', ChartNoAxesColumnIncreasing],
-            ].map(([label, Icon]) => {
-              const I = Icon as typeof Trophy;
-              return (
+          {activity && (
+            <nav aria-label="Main navigation">
+              {tabs.map(([label, Icon]) => (
                 <button
-                  key={String(label)}
+                  key={label}
                   aria-current={tab === label ? 'page' : undefined}
-                  onClick={() => setTab(String(label))}
+                  onClick={() => setTab(label)}
                 >
-                  <I />
-                  {String(label)}
+                  <Icon />
+                  {label}
                 </button>
-              );
-            })}
-          </nav>
+              ))}
+            </nav>
+          )}
           <div className="header-tools">
             <button
               className="icon-button"
@@ -465,12 +443,16 @@ function App() {
               {tab === 'Play'
                 ? embedded
                   ? 'Cover every cell with dominoes and match each region’s clue.'
-                  : 'Pipsqueak is a Discord Activity. Race your friends to finish today’s domino puzzles, or pull up a chair and play solo here.'
+                  : (
+                    <>
+                      Pipsqueak is a Discord Activity. Run <code>/pipsqueak</code> in a channel where
+                      it’s installed and choose <strong>Launch</strong> to play with friends. Try
+                      today’s puzzle solo below.
+                    </>
+                  )
                 : tab === 'Stats'
                   ? 'Your solving record for each difficulty.'
-                  : activity
-                    ? 'Solve times in ' + (activity.guildName ?? 'this channel') + '.'
-                    : 'Today’s results on this device.'}
+                  : 'Solve times in ' + (activity?.guildName ?? 'this channel') + '.'}
             </p>
           </div>
           <div className="level-switch" aria-label="Difficulty">
@@ -684,7 +666,7 @@ function App() {
               <PartyPopper className="celebrate" />
               <div className="solve-time">{formatTime(game.elapsed)}</div>
               <p>
-                {titleCase(level)} · {ranking.stats.streak} day streak
+                {titleCase(level)}{activity && ' · ' + ranking.stats.streak + ' day streak'}
               </p>
               <pre>{share}</pre>
               <button

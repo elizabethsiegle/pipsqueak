@@ -1,6 +1,6 @@
 # Pipsqueak
 
-Pipsqueak is a daily domino logic game for the web and Discord. Cover the board with your tray and satisfy every colored region. Three difficulties share one daily rollover, with a separate clock, streak, and score history for each.
+Pipsqueak is a Discord Activity for daily domino logic puzzles. Cover the board with your tray and satisfy every colored region. Each difficulty has its own timer. Inside Discord, each also has its own leaderboard, streak, and score history.
 
 The standalone page saves guest progress on the device. Inside Discord, players see one another’s progress, start a synchronized race, compare daily times, and share their results in the channel. The layout and social play take inspiration from [Disconnections](https://disconnections.app/). Pipsqueak generates its own boards and uses its own artwork, type, and interface.
 
