@@ -209,6 +209,19 @@ main {
   color: #c2bfcc;
   font-size: 15px;
 }
+.build-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.build-links a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
 .level-switch {
   display: flex;
   align-items: center;

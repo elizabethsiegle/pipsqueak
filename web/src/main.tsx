@@ -459,6 +459,17 @@ function App() {
                     ? 'Solve times in ' + (activity.guildName ?? 'this channel') + '.'
                     : 'Today’s results on this device.'}
             </p>
+            {tab === 'Play' && !embedded && (
+              <nav className="build-links" aria-label="Agent session excerpts on Entire">
+                <span>Agent sessions on Entire</span>
+                <a href="https://entire.com/et/trails-showcase/pipsqueak/session/01a27c33-cdb8-7cc1-a097-98ab3beda951">
+                  Building the game
+                </a>
+                <a href="https://entire.com/et/trails-showcase/pipsqueak/session/01a27c44-a14c-7e53-bc7e-68d4dc6ae6c5">
+                  Discord playtesting
+                </a>
+              </nav>
+            )}
           </div>
           <div className="level-switch" aria-label="Difficulty">
             {difficulties.map((d, i) => (
