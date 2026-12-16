@@ -23,6 +23,7 @@ import '@fontsource/dm-sans/latin-600.css';
 import '@fontsource/dm-sans/latin-700.css';
 import './style.css';
 import { Board } from './Board';
+import { shareText } from '../../generator/src/results';
 import { Mark, IntroHelp } from './Help';
 import { Dialog } from './Dialog';
 import { Room, type Race } from './Room';
@@ -354,17 +355,7 @@ function App() {
     footer?.addEventListener('click', openFooterLink);
     return () => footer?.removeEventListener('click', openFooterLink);
   }, [activity, notify]);
-  const share = p
-    ? [
-        'Pipsqueak · ' + p.date,
-        { easy: '🟩', medium: '🟨🟨', hard: '🟪🟪🟪' }[level] +
-          ' ' +
-          titleCase(level) +
-          ' · ' +
-          formatTime(game.elapsed),
-        ...(activity ? ['🔥 ' + ranking.stats.streak + ' day streak'] : []),
-      ].join('\n')
-    : '';
+  const share = p ? shareText(p.date, level, game.elapsed, activity ? ranking.stats.streak : undefined) : '';
   return (
     <>
       <header className="site-header">

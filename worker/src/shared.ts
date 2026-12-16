@@ -74,17 +74,3 @@ export function plausible(elapsed: unknown, wall: number, pieces: number): elaps
     wall >= pieces * 100
   );
 }
-export function shareText(day: string, difficulty: string, ms: number, streak: number) {
-  const clock =
-    Math.floor(ms / 60000)
-      .toString()
-      .padStart(2, '0') +
-    ':' +
-    (Math.floor(ms / 1000) % 60).toString().padStart(2, '0');
-  const squares = ({ easy: '🟩', medium: '🟨🟨', hard: '🟪🟪🟪' } as Record<string, string>)[difficulty];
-  return [
-    'Pipsqueak · ' + day,
-    squares + ' ' + difficulty[0].toUpperCase() + difficulty.slice(1) + ' · ' + clock,
-    '🔥 ' + streak + ' day streak',
-  ].join('\n');
-}

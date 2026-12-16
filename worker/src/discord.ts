@@ -1,4 +1,5 @@
-import { check, json, sign, type Bindings, type Session, shareText } from './shared';
+import { shareText } from '../../generator/src/results';
+import { check, json, sign, type Bindings, type Session } from './shared';
 import { dayAt, difficulties, type Difficulty } from '../../generator/src/rules';
 export const DISCORD = 'https://discord.com/api/v10';
 export async function exchange(body: Record<string, unknown>, env: Bindings) {
