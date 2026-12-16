@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, assert, expect, it, vi } from 'vitest';
+import { shareText } from '../../generator/src/results';
 import worker from '../src/index';
 import { exchange, interaction, postResult } from '../src/discord';
 import { unpack, type Session } from '../src/shared';
@@ -23,12 +24,15 @@ it('shares a verified finish once per channel and retries a lost Discord reply s
   const post = (channel = user.channel) => postResult({ ...user, channel }, date, 'easy', puzzle, env);
   await expect(post()).rejects.toThrow('Solve the board');
   await guild.clock(user.id, puzzle, true, { id: 'race', at: Date.now() - 2000 });
-  expect(await guild.finish(user, puzzle, date, 'easy', 2000, 0, 6)).toBeTruthy();
+  const finish = await guild.finish(user, puzzle, date, 'easy', 1500, 0, 6);
+  assert.isNotNull(finish);
 
   const delivered = new Set<string>();
   let loseReply = true;
   const send = vi.fn(async (_url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
+    expect(body.content).toBe(shareText(date, 'easy', finish.elapsed, finish.stats.streak));
+    expect(body.allowed_mentions).toEqual({ parse: [] });
     expect(body.enforce_nonce).toBe(true);
     expect(body.nonce).toMatch(/^[0-9a-f]{25}$/);
     delivered.add(body.nonce);
