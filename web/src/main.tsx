@@ -82,6 +82,7 @@ function App() {
     Record<string, { status: 'posting' | 'posted' | 'error'; error?: string }>
   >({});
   const gameRef = useRef(game);
+  const shareField = useRef<HTMLTextAreaElement>(null);
   gameRef.current = game;
   const p = calendar.find((p) => p.difficulty === level);
   const identity = activity?.person.id ?? 'guest',
@@ -659,7 +660,14 @@ function App() {
               <p>
                 {titleCase(level)}{activity && ' · ' + ranking.stats.streak + ' day streak'}
               </p>
-              <pre>{share}</pre>
+              <textarea
+                ref={shareField}
+                className="share-text"
+                aria-label="Spoiler-free result"
+                readOnly
+                rows={activity ? 3 : 2}
+                value={share}
+              />
               <button
                 className="primary"
                 onClick={async () => {
@@ -667,7 +675,11 @@ function App() {
                     await navigator.clipboard.writeText(share);
                     notify('Result copied.');
                   } catch {
-                    notify('Select the share text above to copy it.');
+                    const field = shareField.current;
+                    if (!field) return;
+                    field.focus();
+                    field.select();
+                    notify('Use your device’s Copy command to copy the selected result.');
                   }
                 }}
               >

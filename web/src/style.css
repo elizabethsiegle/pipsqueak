@@ -889,13 +889,20 @@ dialog::backdrop {
     800 55px 'Barlow Condensed',
     sans-serif;
 }
-.solve-content pre {
+.share-text {
+  display: block;
+  width: 100%;
+  margin-block: 1em;
+  border: 0;
   background: var(--bg);
+  color: var(--text);
   border-radius: 8px;
   padding: 14px;
-  line-height: 1.7;
-  white-space: pre-wrap;
+  font: 13px/1.7 var(--mono);
+  text-align: center;
+  resize: none;
 }
+.share-text:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
 .solve-content button {
   margin: 3px;
 }
