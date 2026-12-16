@@ -5,7 +5,6 @@ import {
   Trophy,
   CircleHelp,
   Settings2,
-  CalendarDays,
   LayoutGrid,
   Check,
   Copy,
@@ -13,9 +12,10 @@ import {
   Send,
   TriangleAlert,
   Zap,
-  Dices,
   ChevronRight,
 } from 'lucide-react';
+import '@fontsource/dm-serif-text/latin-400.css';
+import '@fontsource/dm-serif-text/latin-400-italic.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/dm-sans/latin-400.css';
@@ -357,6 +357,20 @@ function App() {
     setNow(Date.now());
     setRace({ ...next, offset });
   }
+  useEffect(() => {
+    if (!activity) return;
+    const footer = document.querySelector('.club-footer');
+    const openFooterLink = (event: Event) => {
+      const anchor = event.target instanceof Element ? event.target.closest('a') : null;
+      if (!anchor) return;
+      event.preventDefault();
+      void activity.sdk.commands.openExternalLink({ url: anchor.href }).catch(() => {
+        notify('Discord could not open the link.');
+      });
+    };
+    footer?.addEventListener('click', openFooterLink);
+    return () => footer?.removeEventListener('click', openFooterLink);
+  }, [activity, notify]);
   const share = p
     ? [
         'Pipsqueak · ' + p.date,
@@ -381,7 +395,7 @@ function App() {
             }}
           >
             <Mark />
-            Pipsqueak<span className="brand-period">.</span>
+            Pipsqueak
           </a>
           <nav aria-label="Main navigation">
             {[
@@ -426,7 +440,6 @@ function App() {
         <div className="mast">
           <div>
             <div className="dateline">
-              <CalendarDays size={14} />
               {p
                 ? new Intl.DateTimeFormat('en-US', {
                     weekday: 'long',
@@ -452,24 +465,13 @@ function App() {
               {tab === 'Play'
                 ? embedded
                   ? 'Cover every cell with dominoes and match each region’s clue.'
-                  : 'Pipsqueak is a Discord Activity. Solve daily domino puzzles with friends in a channel and compare times on your server’s leaderboard. You can play solo here, too.'
+                  : 'Pipsqueak is a Discord Activity. Race your friends to finish today’s domino puzzles, or pull up a chair and play solo here.'
                 : tab === 'Stats'
                   ? 'Your solving record for each difficulty.'
                   : activity
                     ? 'Solve times in ' + (activity.guildName ?? 'this channel') + '.'
                     : 'Today’s results on this device.'}
             </p>
-            {tab === 'Play' && !embedded && (
-              <nav className="build-links" aria-label="Agent session excerpts on Entire">
-                <span>Agent sessions on Entire</span>
-                <a href="https://entire.com/et/trails-showcase/pipsqueak/session/01a27c33-cdb8-7cc1-a097-98ab3beda951">
-                  Building the game
-                </a>
-                <a href="https://entire.com/et/trails-showcase/pipsqueak/session/01a27c44-a14c-7e53-bc7e-68d4dc6ae6c5">
-                  Discord playtesting
-                </a>
-              </nav>
-            )}
           </div>
           <div className="level-switch" aria-label="Difficulty">
             {difficulties.map((d, i) => (
@@ -632,19 +634,6 @@ function App() {
           </>
         )}
       </main>
-      <footer>
-        <span>
-          <Dices size={16} />
-          Pipsqueak Domino Club
-        </span>
-        <nav aria-label="Policies" className="policy-links">
-          <a href={prefix + '/privacy/'} target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-          <a href={prefix + '/terms/'} target="_blank" rel="noopener noreferrer">Terms of Service</a>
-        </nav>
-        <button onClick={() => setModal('help')}>
-          How to play <ChevronRight size={14} />
-        </button>
-      </footer>
       {modal && (
         <Dialog
           title={

@@ -312,7 +312,6 @@ export function Board({
             : ''}
         </span>
         <div className="stage">
-          <div className="stage-corners" />
           <div className="coordinate-board" style={{ '--w': p.width, '--h': p.height } as CSSProperties}>
             <div className="columns">
               {Array.from({ length: p.width }, (_, i) => (

@@ -3,13 +3,13 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #17171c;
-  --panel: #222229;
-  --line: #3c3b46;
-  --text: #f5f2ec;
-  --muted: #b4b1bf;
-  --accent: #c2a9ff;
-  --lime: #d3f68e;
+  --bg: #171c18;
+  --panel: #222923;
+  --line: #414b40;
+  --text: #f4eddd;
+  --muted: #bebfb1;
+  --accent: #eeb888;
+  --lime: #cada9e;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-family: 'DM Sans', system-ui, sans-serif;
   color: var(--text);
@@ -72,11 +72,10 @@ p {
 }
 .site-header {
   border-bottom: 1px solid var(--line);
-  background: #1c1c22;
+  background: #1b211c;
 }
 .header-inner,
-main,
-footer {
+main {
   max-width: 1184px;
   margin: auto;
   padding-inline: 40px;
@@ -94,9 +93,6 @@ footer {
     800 32px/1 'Barlow Condensed',
     sans-serif;
   letter-spacing: -1px;
-}
-.brand-period {
-  color: var(--accent);
 }
 .mark {
   position: relative;
@@ -190,44 +186,30 @@ main {
   gap: 8px;
   color: var(--accent);
   font: 700 11px/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 1.45px;
+  letter-spacing: 0.065em;
 }
 .mast h1 {
   font:
-    800 clamp(52px, 5.8vw, 78px)/1.04 'Barlow Condensed',
-    sans-serif;
+    400 clamp(54px, 6vw, 84px)/1.02 'DM Serif Text', Georgia, serif;
   letter-spacing: -1.8px;
   margin: 8px 0 9px;
 }
 .mast h1 em {
-  font-style: normal;
+  font-style: italic;
   color: var(--accent);
 }
 .mast p {
-  max-width: 65ch;
-  color: #c2bfcc;
+  max-width: 58ch;
+  color: #c6c7ba;
+  line-height: 1.5;
   font-size: 15px;
-}
-.build-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.build-links a {
-  color: var(--accent);
-  text-underline-offset: 3px;
 }
 .level-switch {
   display: flex;
   align-items: center;
   border: 1px solid var(--line);
-  border-radius: 11px;
-  background: #202027;
+  border-radius: 5px;
+  background: #212a23;
   padding: 4px;
   gap: 2px;
   flex-shrink: 0;
@@ -279,7 +261,7 @@ main {
 }
 .panel {
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 5px;
   background: var(--panel);
   overflow: hidden;
 }
@@ -308,9 +290,7 @@ main {
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #4b5142;
-  background: #2e332b;
-  border-radius: 7px;
+  border-left: 1px solid #62705b;
   padding: 5px 10px;
   color: var(--lime);
   font: 600 14px/1.2 var(--mono);
@@ -323,27 +303,14 @@ main {
   margin: 0 15px;
   min-height: 336px;
   padding: 36px 36px 44px;
-  border: 1px solid #373640;
-  border-radius: 10px;
-  background-color: #19191f;
-  background-image: radial-gradient(#3d3b46 0.85px, transparent 0.95px);
-  background-size: 14px 14px;
+  border: 1px solid #687155;
+  border-radius: 3px;
+  background-color: #324736;
+  background-image:
+    repeating-linear-gradient(35deg, transparent 0 3px, #c7d1ae08 3px 4px),
+    repeating-linear-gradient(145deg, transparent 0 2px, #0a1c1721 2px 3px);
+  box-shadow: inset 0 0 0 5px #24392b;
   isolation: isolate;
-}
-.stage-corners {
-  position: absolute;
-  inset: 12px;
-  z-index: -1;
-  background:
-    linear-gradient(#62606c, #62606c) left top/9px 1px,
-    linear-gradient(#62606c, #62606c) left top/1px 9px,
-    linear-gradient(#62606c, #62606c) right top/9px 1px,
-    linear-gradient(#62606c, #62606c) right top/1px 9px,
-    linear-gradient(#62606c, #62606c) left bottom/9px 1px,
-    linear-gradient(#62606c, #62606c) left bottom/1px 9px,
-    linear-gradient(#62606c, #62606c) right bottom/9px 1px,
-    linear-gradient(#62606c, #62606c) right bottom/1px 9px;
-  background-repeat: no-repeat;
 }
 .coordinate-board {
   --cell: clamp(43px, 5.8vw, 78px);
@@ -358,7 +325,7 @@ main {
   text-align: center;
   align-items: center;
   font: 600 10px/1 var(--mono);
-  color: #a5a1b2;
+  color: #d3d8c4;
 }
 .columns {
   grid-column: 2;
@@ -522,10 +489,7 @@ main {
 .count {
   color: var(--accent);
   font: 600 11px/1 var(--mono);
-  background: #322b40;
-  border: 1px solid #514463;
-  border-radius: 20px;
-  padding: 6px 9px;
+  padding: 4px 0;
   white-space: nowrap;
 }
 .tray {
@@ -539,9 +503,10 @@ main {
   place-items: center;
   height: 64px;
   padding: 4px;
-  border: 1px dashed #4b4954;
-  border-radius: 8px;
-  background: #1d1d24;
+  border: 1px solid #49513e;
+  border-bottom: 3px solid #79745a;
+  border-radius: 4px;
+  background: #1b231d;
   touch-action: none;
   user-select: none;
   position: relative;
@@ -549,11 +514,11 @@ main {
 .tile-slot.selected {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
-  background: #312c3b;
+  background: #3e3629;
   z-index: 3;
 }
 .tile-slot.used {
-  color: #777281;
+  color: #a8ad9b;
 }
 .domino {
   --face: clamp(23px, 2.45vw, 33px);
@@ -764,47 +729,6 @@ progress::-moz-progress-bar {
   background: #4b4855;
   margin: 0 3px;
 }
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 10px;
-  color: #a9a6b3;
-  font-size: 12px;
-}
-footer > span,
-footer > button {
-  align-items: center;
-  display: flex;
-  gap: 7px;
-}
-footer {
-  position: relative;
-  padding-top: 17px;
-  padding-bottom: 24px;
-}
-footer:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 40px;
-  right: 40px;
-  border-top: 1px solid var(--line);
-}
-footer button {
-  font-size: 12px;
-  padding: 5px 0;
-}
-.policy-links {
-  display: flex;
-  gap: 16px;
-}
-.policy-links a {
-  color: inherit;
-  text-underline-offset: 3px;
-}
 .room {
   margin: 18px 0;
 }
@@ -931,7 +855,7 @@ dialog::backdrop {
 }
 .toast {
   position: fixed;
-  bottom: 18px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -1069,8 +993,7 @@ kbd {
 }
 @media (max-width: 880px) {
   .header-inner,
-  main,
-  footer {
+  main {
     padding-inline: 24px;
   }
   .header-inner {
@@ -1109,15 +1032,10 @@ kbd {
   .panel-heading h2 {
     font-size: 16px;
   }
-  footer:before {
-    left: 24px;
-    right: 24px;
-  }
 }
 @media (max-width: 680px) {
   .header-inner,
-  main,
-  footer {
+  main {
     padding-inline: 15px;
   }
   .header-inner {
@@ -1189,7 +1107,7 @@ kbd {
     gap: 12px;
   }
   .panel {
-    border-radius: 12px;
+    border-radius: 5px;
   }
   .stage {
     min-height: 0;
@@ -1236,13 +1154,6 @@ kbd {
   }
   .stat span {
     font-size: 12px;
-  }
-  footer:before {
-    left: 15px;
-    right: 15px;
-  }
-  footer {
-    padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
   .toast {
     font-size: 12px;
