@@ -1,0 +1,37 @@
+{
+  "name": "pipsqueak",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "generator",
+    "web",
+    "worker"
+  ],
+  "scripts": {
+    "dev": "npm run build:web && wrangler dev",
+    "dev:web": "vite web --config web/vite.config.ts",
+    "build:web": "vite build web --config web/vite.config.ts",
+    "types": "wrangler types worker/worker-configuration.d.ts",
+    "check": "tsc -p generator && tsc -p web && tsc -p worker",
+    "build": "npm run build:web && npm run check && wrangler deploy --dry-run",
+    "test": "vitest run --config vitest.config.ts && vitest run --config worker/vitest.config.ts",
+    "generate": "tsx generator/src/cli.ts",
+    "register": "node scripts/register.mjs",
+    "deploy": "npm run build:web && wrangler deploy",
+    "pretest": "npm run build:web",
+    "precheck": "npm run types"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "~4.1.0",
+    "wrangler": "4.173.1"
+  }
+}

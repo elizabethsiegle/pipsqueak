@@ -1,0 +1,24 @@
+name = "pipsqueak"
+main = "worker/src/index.ts"
+compatibility_date = "2026-08-15"
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/", "/admin/", "/api/*", "/.proxy/*"]
+[vars]
+PUZZLE_TIME_ZONE = "America/Los_Angeles"
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "InstanceRoom"
+[[durable_objects.bindings]]
+name = "GUILDS"
+class_name = "GuildLeaderboard"
+[[durable_objects.bindings]]
+name = "PUZZLES"
+class_name = "PuzzleStore"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["InstanceRoom", "GuildLeaderboard", "PuzzleStore"]
+[triggers]
+crons = ["12 8 * * *"]

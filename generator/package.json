@@ -1,0 +1,5 @@
+{
+  "name": "@pipsqueak/generator",
+  "private": true,
+  "type": "module"
+}

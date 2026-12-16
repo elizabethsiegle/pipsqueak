@@ -1,0 +1,5 @@
+{
+  "name": "@pipsqueak/worker",
+  "private": true,
+  "type": "module"
+}
